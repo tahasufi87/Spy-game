@@ -1,0 +1,873 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10101c">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>جاسوس | Spy Game</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: Tahoma, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #10101c;
+  color: white;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+  padding: 18px;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.logo { font-size: 52px; }
+
+h1 {
+  color: #a78bfa;
+  font-size: 30px;
+  margin: 8px;
+}
+
+h2 { font-size: 18px; }
+
+.subtitle, .info {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.card {
+  background: #1c1c2d;
+  border: 1px solid #303047;
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  color: #bbb;
+  margin: 14px 0 7px;
+  font-size: 13px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid #393951;
+  background: #111120;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.primary {
+  background: linear-gradient(135deg,#8b5cf6,#6366f1);
+  color: white;
+  width: 100%;
+  margin-top: 13px;
+}
+
+.secondary {
+  background: #303047;
+  color: white;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.danger {
+  background: #7f1d35;
+  color: white;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.hidden { display: none !important; }
+
+.center { text-align: center; }
+
+.word {
+  font-size: 30px;
+  color: #c4b5fd;
+  margin: 25px 0;
+}
+
+.big { font-size: 40px; margin: 20px 0; }
+
+.hint {
+  background: #312e50;
+  border: 1px solid #8b5cf6;
+  color: #ddd6fe;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 15px 0;
+}
+
+.badge {
+  display: inline-block;
+  background: #312e50;
+  color: #c4b5fd;
+  border-radius: 30px;
+  padding: 8px 15px;
+  font-size: 12px;
+}
+
+.timer {
+  font-size: 60px;
+  color: #a78bfa;
+  font-weight: bold;
+  margin: 25px 0;
+  direction: ltr;
+}
+
+.player-input {
+  margin-bottom: 10px;
+}
+
+.vote-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #25253a;
+  border: 2px solid #383850;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 9px 0;
+  cursor: pointer;
+}
+
+.vote-option input {
+  width: 19px;
+  height: 19px;
+  accent-color: #a78bfa;
+}
+
+.vote-option:has(input:checked) {
+  border-color: #a78bfa;
+  background: #373052;
+}
+
+.score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #25253a;
+  padding: 13px;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+
+.score {
+  color: #c4b5fd;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.small {
+  font-size: 11px;
+  color: #999;
+  text-align: center;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- صفحه تنظیمات -->
+<section id="home">
+<header>
+<div class="logo">🕵️</div>
+<h1>جاسوس</h1>
+<p class="subtitle">بازی گروهی حدس و فریب</p>
+</header>
+
+<div class="card">
+<h2>⚙️ تنظیمات بازی</h2>
+
+<label>تعداد بازیکنان</label>
+<input id="playerCount" type="number" min="3" max="20" value="6"
+onchange="renderNames()">
+
+<label>تعداد جاسوس‌ها</label>
+<input id="spyCount" type="number" min="1" value="1">
+
+<label>زمان هر دست (دقیقه)</label>
+<input id="duration" type="number" min="1" max="60" value="5">
+
+<label>تعداد دست‌های بازی</label>
+<input id="roundCount" type="number" min="1" max="100" value="5">
+
+<h2 style="margin-top:25px">👥 نام بازیکنان</h2>
+<div id="nameInputs"></div>
+
+<button class="primary" onclick="startNewGame()">
+شروع مسابقه
+</button>
+</div>
+
+<div class="small">نسخه ۱.۳ | Spy Game</div>
+</section>
+
+
+<!-- نمایش اطلاعات -->
+<section id="reveal" class="hidden">
+<header>
+<div class="logo">🔐</div>
+<h1>اطلاعات محرمانه</h1>
+<div class="badge" id="roundLabel"></div>
+</header>
+
+<div class="card center">
+<h2 id="playerNumber"></h2>
+<p class="info">گوشی را فقط به بازیکن فعلی بده.</p>
+
+<button class="primary" id="showButton" onclick="showRole()">
+نمایش اطلاعات من
+</button>
+
+<div id="secret" class="hidden">
+<div class="big" id="roleEmoji"></div>
+<div class="word" id="roleText"></div>
+<div id="spyHint" class="hint hidden"></div>
+<p class="info" id="roleDescription"></p>
+
+<button class="primary" onclick="nextPlayer()">
+مخفی کردن و رفتن به نفر بعدی
+</button>
+</div>
+</div>
+</section>
+
+
+<!-- صفحه بازی -->
+<section id="game" class="hidden">
+<header>
+<div class="logo">🎯</div>
+<h1>بازی شروع شد!</h1>
+<div class="badge" id="gameRound"></div>
+</header>
+
+<div class="card center">
+<p class="info">زمان باقی‌مانده</p>
+<div class="timer" id="timer">05:00</div>
+
+<button class="primary" id="timerButton" onclick="toggleTimer()">
+شروع تایمر
+</button>
+
+<p class="info">
+با سؤال پرسیدن از یکدیگر جاسوس‌ها را پیدا کنید.
+هر وقت آماده بودید، رأی‌گیری را شروع کنید.
+</p>
+
+<button class="danger" onclick="startVoting()">
+🗳️ ورود به رأی‌گیری
+</button>
+</div>
+</section>
+
+
+<!-- صفحه رای گیری -->
+<section id="voting" class="hidden">
+<header>
+<div class="logo">🗳️</div>
+<h1>رأی‌گیری</h1>
+<div class="badge" id="voteRound"></div>
+</header>
+
+<div class="card">
+<h2 id="voterName"></h2>
+
+<p class="info">
+به نظر تو کدام بازیکن جاسوس است؟
+یک نفر را انتخاب کن.
+</p>
+
+<div id="voteOptions"></div>
+
+<button class="primary" onclick="submitVote()">
+ثبت رأی
+</button>
+
+<p class="small" id="voteProgress"></p>
+</div>
+</section>
+
+
+<!-- نتیجه هر دست -->
+<section id="result" class="hidden">
+<header>
+<div class="logo">📊</div>
+<h1>نتیجه رأی‌گیری</h1>
+<div class="badge" id="resultRound"></div>
+</header>
+
+<div class="card">
+<h2>🕵️ جاسوس‌های واقعی</h2>
+<div id="realSpies" class="word center"></div>
+
+<h2>📋 نتیجه رأی‌ها</h2>
+<div id="voteResults"></div>
+
+<p class="info">
+هر بازیکنی که به یکی از جاسوس‌های واقعی رأی داده باشد،
+یک امتیاز دریافت می‌کند.
+</p>
+</div>
+
+<div class="card">
+<h2>🏆 جدول امتیازات</h2>
+<div id="scoreBoard"></div>
+</div>
+
+<button class="primary" id="nextRoundButton" onclick="nextRound()">
+شروع دست بعدی
+</button>
+
+<button class="secondary hidden" id="finalButton" onclick="showFinal()">
+مشاهده نتیجه نهایی مسابقه
+</button>
+</section>
+
+
+<!-- نتیجه نهایی -->
+<section id="final" class="hidden">
+<header>
+<div class="logo">🏆</div>
+<h1>پایان مسابقه</h1>
+<p class="subtitle">جدول نهایی امتیازات</p>
+</header>
+
+<div class="card">
+<div id="finalBoard"></div>
+</div>
+
+<button class="primary" onclick="resetGame()">
+بازگشت به صفحه اصلی
+</button>
+</section>
+
+</div>
+
+<script>
+
+// دسته‌بندی کلمات
+const wordCategories = {
+"وسایل نقلیه": [
+"هواپیما","ماشین","موتورسیکلت","قطار","کشتی"
+],
+"مکان‌ها": [
+"بیمارستان","مدرسه","فرودگاه","رستوران",
+"سینما","کتابخانه","استخر","بانک","هتل",
+"موزه","پارک"
+],
+"ورزش": [
+"فوتبال","والیبال","بسکتبال","شنا"
+],
+"غذا": [
+"پیتزا","همبرگر","بستنی","چلوکباب"
+],
+"طبیعت": [
+"دریا","جنگل","کوهستان","کویر"
+],
+"شغل‌ها": [
+"آتش‌نشان","پلیس","معلم","پزشک",
+"فضانورد","دانشمند"
+],
+"وسایل دیجیتال": [
+"موبایل","کامپیوتر","تلویزیون",
+"هدفون","دوربین"
+],
+"آلات موسیقی": [
+"گیتار","پیانو","درام","میکروفون"
+],
+"وسایل روزمره": [
+"ساعت","عینک","چتر"
+]
+};
+
+// اطلاعات مسابقه
+let players = [];
+let spies = [];
+let scores = {};
+let votes = [];
+let current = 0;
+let currentVoter = 0;
+
+let secretWord = "";
+let selectedCategory = "";
+
+let round = 1;
+let totalRounds = 5;
+
+let seconds = 0;
+let interval = null;
+let running = false;
+
+
+// مدیریت صفحات
+function showPage(id) {
+  document.querySelectorAll("section").forEach(s => {
+    s.classList.add("hidden");
+  });
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function clearTimer() {
+  clearInterval(interval);
+  interval = null;
+  running = false;
+}
+
+
+// ساخت ورودی نام‌ها
+function renderNames() {
+  let count = Number(document.getElementById("playerCount").value);
+  let area = document.getElementById("nameInputs");
+
+  if (!Number.isInteger(count) || count < 3 || count > 20) {
+    area.innerHTML = "";
+    return;
+  }
+
+  let oldNames = Array.from(
+    area.querySelectorAll("input")
+  ).map(input => input.value);
+
+  area.innerHTML = "";
+
+  for (let i = 0; i < count; i++) {
+    let input = document.createElement("input");
+
+    input.className = "player-input";
+    input.placeholder = "نام بازیکن " + (i + 1);
+    input.value = oldNames[i] || "بازیکن " + (i + 1);
+
+    area.appendChild(input);
+  }
+}
+
+
+// شروع مسابقه جدید
+function startNewGame() {
+  let count = Number(document.getElementById("playerCount").value);
+  let spyCount = Number(document.getElementById("spyCount").value);
+  let duration = Number(document.getElementById("duration").value);
+
+  totalRounds = Number(document.getElementById("roundCount").value);
+
+  if (!Number.isInteger(count) || count < 3 || count > 20) {
+    alert("تعداد بازیکنان باید بین ۳ تا ۲۰ باشد.");
+    return;
+  }
+
+  if (!Number.isInteger(spyCount) || spyCount < 1 || spyCount >= count) {
+    alert("تعداد جاسوس‌ها نامعتبر است.");
+    return;
+  }
+
+  if (!Number.isInteger(duration) || duration < 1 || duration > 60) {
+    alert("زمان هر دست باید بین ۱ تا ۶۰ دقیقه باشد.");
+    return;
+  }
+
+  if (!Number.isInteger(totalRounds) || totalRounds < 1 || totalRounds > 100) {
+    alert("تعداد دست‌ها باید بین ۱ تا ۱۰۰ باشد.");
+    return;
+  }
+
+  let inputs = document.querySelectorAll("#nameInputs input");
+
+  players = Array.from(inputs).map(input => input.value.trim());
+
+  if (players.length !== count || players.some(name => !name)) {
+    alert("لطفاً نام تمام بازیکنان را وارد کن.");
+    return;
+  }
+
+  let normalized = players.map(name => name.toLowerCase());
+
+  if (new Set(normalized).size !== players.length) {
+    alert("نام بازیکنان نباید تکراری باشد.");
+    return;
+  }
+
+  scores = {};
+  players.forEach(name => scores[name] = 0);
+
+  round = 1;
+  clearTimer();
+
+  startRound();
+}
+
+
+// شروع هر دست
+function startRound() {
+  let spyCount = Number(document.getElementById("spyCount").value);
+
+  // انتخاب تصادفی جاسوس‌ها
+  let shuffled = [...players];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  spies = shuffled.slice(0, spyCount);
+
+  // انتخاب دسته و کلمه
+  let categories = Object.keys(wordCategories);
+
+  selectedCategory =
+    categories[Math.floor(Math.random() * categories.length)];
+
+  let categoryWords = wordCategories[selectedCategory];
+
+  secretWord =
+    categoryWords[Math.floor(Math.random() * categoryWords.length)];
+
+  current = 0;
+  votes = [];
+
+  showPlayer();
+}
+
+
+// نمایش اطلاعات بازیکن
+function showPlayer() {
+  showPage("reveal");
+
+  document.getElementById("roundLabel").innerText =
+    `دست ${round} از ${totalRounds}`;
+
+  document.getElementById("playerNumber").innerText =
+    players[current];
+
+  document.getElementById("secret").classList.add("hidden");
+  document.getElementById("showButton").classList.remove("hidden");
+}
+
+function showRole() {
+  let isSpy = spies.includes(players[current]);
+
+  document.getElementById("showButton").classList.add("hidden");
+  document.getElementById("secret").classList.remove("hidden");
+
+  let hint = document.getElementById("spyHint");
+
+  if (isSpy) {
+    document.getElementById("roleEmoji").innerText = "🕵️";
+    document.getElementById("roleText").innerText = "شما جاسوس هستید";
+
+    hint.innerText = "💡 دسته‌بندی کلمه: " + selectedCategory;
+    hint.classList.remove("hidden");
+
+    document.getElementById("roleDescription").innerText =
+      "کلمه اصلی را نمی‌دانی. سعی کن بدون لو رفتن بازی کنی.";
+  } else {
+    document.getElementById("roleEmoji").innerText = "🔑";
+    document.getElementById("roleText").innerText = secretWord;
+
+    hint.classList.add("hidden");
+
+    document.getElementById("roleDescription").innerText =
+      "این کلمه محرمانه است. آن را به هیچ‌کس نگو!";
+  }
+}
+
+function nextPlayer() {
+  current++;
+
+  if (current < players.length) {
+    showPlayer();
+  } else {
+    startGame();
+  }
+}
+
+
+// شروع زمان بازی
+function startGame() {
+  let duration = Number(document.getElementById("duration").value);
+
+  seconds = duration * 60;
+
+  updateTimer();
+
+  document.getElementById("gameRound").innerText =
+    `دست ${round} از ${totalRounds}`;
+
+  document.getElementById("timerButton").innerText = "شروع تایمر";
+
+  showPage("game");
+}
+
+function updateTimer() {
+  let m = Math.floor(seconds / 60);
+  let s = seconds % 60;
+
+  document.getElementById("timer").innerText =
+    String(m).padStart(2,"0") + ":" +
+    String(s).padStart(2,"0");
+}
+
+function toggleTimer() {
+  if (running) {
+    clearInterval(interval);
+    interval = null;
+    running = false;
+
+    document.getElementById("timerButton").innerText =
+      "ادامه تایمر";
+
+    return;
+  }
+
+  if (seconds <= 0) return;
+
+  running = true;
+
+  document.getElementById("timerButton").innerText =
+    "توقف تایمر";
+
+  interval = setInterval(() => {
+    if (seconds > 0) {
+      seconds--;
+      updateTimer();
+    }
+
+    if (seconds <= 0) {
+      clearTimer();
+      startVoting();
+    }
+  }, 1000);
+}
+
+
+// شروع رای گیری
+function startVoting() {
+  clearTimer();
+
+  currentVoter = 0;
+  votes = [];
+
+  showVotePage();
+}
+
+
+// نمایش صفحه رای هر بازیکن
+function showVotePage() {
+  showPage("voting");
+
+  document.getElementById("voteRound").innerText =
+    `دست ${round} از ${totalRounds}`;
+
+  document.getElementById("voterName").innerText =
+    "رأی بازیکن: " + players[currentVoter];
+
+  document.getElementById("voteProgress").innerText =
+    `رأی ${currentVoter + 1} از ${players.length}`;
+
+  let area = document.getElementById("voteOptions");
+  area.innerHTML = "";
+
+  players.forEach((name, index) => {
+    if (index === currentVoter) return;
+
+    let label = document.createElement("label");
+    label.className = "vote-option";
+
+    let radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "vote";
+    radio.value = name;
+
+    let text = document.createElement("span");
+    text.innerText = name;
+
+    label.appendChild(radio);
+    label.appendChild(text);
+    area.appendChild(label);
+  });
+}
+
+
+// ثبت رای
+function submitVote() {
+  let selected = document.querySelector(
+    'input[name="vote"]:checked'
+  );
+
+  if (!selected) {
+    alert("لطفاً یک بازیکن را انتخاب کن.");
+    return;
+  }
+
+  votes.push({
+    voter: players[currentVoter],
+    target: selected.value
+  });
+
+  currentVoter++;
+
+  if (currentVoter < players.length) {
+    showVotePage();
+  } else {
+    calculateResults();
+  }
+}
+
+
+// محاسبه امتیازات
+function calculateResults() {
+  clearTimer();
+
+  let tally = {};
+
+  players.forEach(name => tally[name] = 0);
+
+  votes.forEach(vote => {
+    tally[vote.target]++;
+    
+    // هرکس به یکی از جاسوس‌های واقعی رای داده باشد امتیاز می‌گیرد
+    if (spies.includes(vote.target)) {
+      scores[vote.voter]++;
+    }
+  });
+
+  showResults(tally);
+}
+
+
+// نمایش نتیجه
+function showResults(tally) {
+  showPage("result");
+
+  document.getElementById("resultRound").innerText =
+    `نتیجه دست ${round}`;
+
+  document.getElementById("realSpies").innerText =
+    spies.join("، ");
+
+  let area = document.getElementById("voteResults");
+  area.innerHTML = "";
+
+  players.forEach(name => {
+    let row = document.createElement("div");
+    row.className = "score-row";
+
+    let left = document.createElement("span");
+    left.innerText = name;
+
+    let right = document.createElement("span");
+    right.innerText = tally[name] + " رأی";
+
+    row.appendChild(left);
+    row.appendChild(right);
+
+    area.appendChild(row);
+  });
+
+  renderScoreBoard("scoreBoard");
+
+  let nextButton = document.getElementById("nextRoundButton");
+  let finalButton = document.getElementById("finalButton");
+
+  if (round >= totalRounds) {
+    nextButton.classList.add("hidden");
+    finalButton.classList.remove("hidden");
+  } else {
+    nextButton.classList.remove("hidden");
+    finalButton.classList.add("hidden");
+  }
+}
+
+
+// جدول امتیازات
+function renderScoreBoard(elementId) {
+  let area = document.getElementById(elementId);
+  area.innerHTML = "";
+
+  let sorted = [...players].sort((a,b) => scores[b] - scores[a]);
+
+  sorted.forEach((name, index) => {
+    let row = document.createElement("div");
+    row.className = "score-row";
+
+    let left = document.createElement("span");
+    left.innerText = (index + 1) + ". " + name;
+
+    let right = document.createElement("span");
+    right.className = "score";
+    right.innerText = scores[name] + " امتیاز";
+
+    row.appendChild(left);
+    row.appendChild(right);
+    area.appendChild(row);
+  });
+}
+
+
+// دست بعدی
+function nextRound() {
+  round++;
+  startRound();
+}
+
+
+// نتیجه نهایی
+function showFinal() {
+  showPage("final");
+  renderScoreBoard("finalBoard");
+}
+
+function resetGame() {
+  clearTimer();
+  showPage("home");
+}
+
+// ساخت ورودی نام‌ها در شروع
+renderNames();
+
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+
+</body>
+</html>

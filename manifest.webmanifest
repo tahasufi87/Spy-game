@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "جاسوس | Spy Game",
+  "short_name": "جاسوس",
+  "description": "بازی گروهی حدس و فریب",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10101c",
+  "theme_color": "#10101c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#10101c"/>
+<circle cx="256" cy="220" r="128" fill="#a78bfa"/>
+<path d="M128 218c34-60 82-90 128-90s94 30 128 90c-34 60-82 90-128 90s-94-30-128-90Z" fill="#1c1c2d"/>
+<circle cx="256" cy="218" r="48" fill="#fff"/>
+<circle cx="256" cy="218" r="22" fill="#10101c"/>
+<path d="M154 360c30-48 65-72 102-72s72 24 102 72" fill="none" stroke="#a78bfa" stroke-width="26" stroke-linecap="round"/>
+<text x="256" y="455" font-size="54" text-anchor="middle" fill="#fff" font-family="sans-serif">جاسوس</text>
+</svg>
